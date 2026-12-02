@@ -1,0 +1,22 @@
+---
+import styles from './BracketLink.module.css';
+
+interface Props {
+  href: string;
+  label: string;
+  current?: boolean;
+  external?: boolean;
+  newTabLabel?: string;
+  ariaLabel?: string;
+}
+const { href, label, current = false, external = false, newTabLabel, ariaLabel } = Astro.props;
+if (external && !newTabLabel) throw new Error(`BracketLink "${label}": external links need newTabLabel`);
+---
+<a
+  class:list={[styles['bracket-link'], current && styles['bracket-link--current']]}
+  href={href}
+  aria-current={current ? 'page' : undefined}
+  aria-label={ariaLabel ?? (external ? `${label} (${newTabLabel})` : undefined)}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>[ {label}{external ? ' ↗' : ''} ]</a>

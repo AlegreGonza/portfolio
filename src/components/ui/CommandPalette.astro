@@ -1,0 +1,135 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import { localePath } from '@i18n/routes.ts';
+import { GITHUB_URL, LINKEDIN_URL } from '@lib/site.ts';
+import styles from './CommandPalette.module.css';
+
+interface Props {
+  locale: Locale;
+  path?: string;
+}
+const { locale, path = '' } = Astro.props;
+const home = localePath(locale);
+const other: Locale = locale === 'en' ? 'es' : 'en';
+const commands = [
+  { kind: 'cd', label: t(locale, 'nav.experience'), href: `${home}#experience`, keys: 'experience trayectoria work' },
+  { kind: 'cd', label: t(locale, 'nav.projects'), href: `${home}#projects`, keys: 'projects proyectos code' },
+  { kind: 'cd', label: t(locale, 'nav.stack'), href: `${home}#stack`, keys: 'stack skills habilidades tools' },
+  { kind: 'cd', label: t(locale, 'nav.contact'), href: `${home}#contact`, keys: 'contact contacto email linkedin' },
+  { kind: 'open', label: t(locale, 'blog.open'), href: localePath(locale, 'blog/'), keys: 'blog notes notas writeups' },
+  { kind: 'ext', label: 'GitHub', href: GITHUB_URL, external: true, keys: 'github repos code source' },
+  { kind: 'ext', label: 'LinkedIn', href: LINKEDIN_URL, external: true, keys: 'linkedin contact profile' },
+  { kind: 'lang', label: other === 'en' ? 'English' : 'Español', href: localePath(other, path), keys: 'language idioma english español' },
+];
+const newTab = t(locale, 'a11y.newTab');
+---
+<button
+  class={styles['palette-trigger']}
+  type="button"
+  data-palette-open
+  aria-haspopup="dialog"
+  title={t(locale, 'palette.open')}
+>
+  <span class="sr-only">{t(locale, 'palette.open')}</span>
+  <span class={styles['palette-trigger__prompt']} aria-hidden="true"></span>
+  <kbd class={styles['palette-trigger__key']} data-palette-key>Ctrl K</kbd>
+</button>
+
+<dialog class={styles['palette']} data-palette aria-labelledby="palette-title">
+  <div class={styles['palette__head']}>
+    <span class={styles['palette__dots']} aria-hidden="true"><i></i><i></i><i></i></span>
+    <label class="sr-only" for="palette-input" id="palette-title">{t(locale, 'palette.title')}</label>
+    <span class={styles['palette__prompt']} aria-hidden="true">$</span>
+    <input
+      id="palette-input"
+      class={styles['palette__input']}
+      type="search"
+      placeholder={t(locale, 'palette.placeholder')}
+      autocomplete="off"
+      spellcheck="false"
+      aria-controls="palette-list"
+    />
+    <button class={styles['palette__close']} type="button" data-palette-close aria-label={t(locale, 'palette.close')}>esc</button>
+  </div>
+  <ul class={styles['palette__list']} id="palette-list">
+    {commands.map((command) => (
+      <li>
+        <a
+          class={styles['palette__item']}
+          href={command.href}
+          data-command
+          data-search={`${command.label} ${command.keys}`}
+          target={command.external ? '_blank' : undefined}
+          rel={command.external ? 'noopener noreferrer' : undefined}
+          aria-label={command.external ? `${command.label} (${newTab})` : undefined}
+        >
+          <span class={styles['palette__kind']} aria-hidden="true">{command.kind}</span>
+          <span class={styles['palette__label']}>{command.label}</span>
+          {command.external && <span class={styles['palette__arrow']} aria-hidden="true">↗</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class={styles['palette__empty']} data-palette-empty hidden>{t(locale, 'palette.empty')}</p>
+  <p class={styles['palette__hint']} aria-hidden="true">{t(locale, 'palette.hint')}</p>
+</dialog>
+
+<script>
+  if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+    document.querySelector('[data-palette-key]')!.textContent = '⌘K';
+  }
+  const dialog = document.querySelector<HTMLDialogElement>('[data-palette]');
+  const trigger = document.querySelector<HTMLButtonElement>('[data-palette-open]');
+  const closeButton = dialog?.querySelector<HTMLButtonElement>('[data-palette-close]');
+  const input = dialog?.querySelector<HTMLInputElement>('#palette-input');
+  const empty = dialog?.querySelector<HTMLElement>('[data-palette-empty]');
+  const items = [...(dialog?.querySelectorAll<HTMLAnchorElement>('[data-command]') ?? [])];
+
+  const filter = (query: string) => {
+    const term = query.trim().toLowerCase();
+    let visible = 0;
+    for (const item of items) {
+      const haystack = (item.dataset['search'] ?? '').toLowerCase();
+      const show = !term || haystack.includes(term);
+      if (item.parentElement) item.parentElement.hidden = !show;
+      if (show) visible++;
+    }
+    if (empty) empty.hidden = visible > 0;
+  };
+
+  const openPalette = () => {
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    if (input) {
+      input.value = '';
+      filter('');
+      input.focus();
+    }
+  };
+
+  trigger?.addEventListener('click', openPalette);
+  closeButton?.addEventListener('click', () => dialog?.close());
+  input?.addEventListener('input', () => filter(input.value));
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog?.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const visible = items.filter((item) => !item.parentElement?.hidden);
+    if (!visible.length) return;
+    event.preventDefault();
+    const current = visible.indexOf(document.activeElement as HTMLAnchorElement);
+    const delta = event.key === 'ArrowDown' ? 1 : -1;
+    visible[(current + delta + visible.length) % visible.length]?.focus();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (dialog?.open) dialog.close();
+      else openPalette();
+    }
+  });
+</script>

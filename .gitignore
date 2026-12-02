@@ -1,0 +1,41 @@
+# Dependencias
+node_modules/
+# Build y caché de Astro
+dist/
+.astro/
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+# Tests y reportes
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.lighthouseci/
+coverage/
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Assets originales (capturas, fotos, CV con datos personales): nunca se suben
+raw-assets/*
+!raw-assets/README.md
+# Logs
+npm-debug.log*
+*.log
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+# Vercel
+.vercel/
+# Claude Code: configuración local (el agente de .claude/agents sí se sube)
+.claude/settings.local.json

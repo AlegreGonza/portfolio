@@ -1,0 +1,52 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import { SYSTEM } from '@lib/system.ts';
+import styles from './Neofetch.module.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const paragraphs = t(locale, 'about.text').split('\n\n');
+const rows = [
+  { key: 'OS', value: SYSTEM.os },
+  { key: 'Kernel', value: SYSTEM.kernel },
+  { key: 'Shell', value: SYSTEM.shell },
+  { key: 'Runtime', value: SYSTEM.runtime },
+  { key: 'Net', value: SYSTEM.net },
+  { key: 'Locale', value: SYSTEM.locale },
+  { key: 'Uptime', value: SYSTEM.uptime },
+];
+---
+<div class={styles['term']}>
+  <div class={styles['term__bar']} aria-hidden="true">
+    <span class={styles['term__dots']}><i></i><i></i><i></i></span>
+    <span class={styles['term__title']}>{SYSTEM.user}@{SYSTEM.host}: ~</span>
+  </div>
+
+  <div class={styles['term__body']}>
+    <div class={styles['term__pane']}>
+      <p class={styles['term__cmd']} aria-hidden="true"><span>$</span> whoami</p>
+      <div class={styles['term__bio']}>
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+
+    <div class={styles['term__pane']}>
+      <p class={styles['term__cmd']} aria-hidden="true"><span>$</span> neofetch</p>
+      <div class={styles['term__output']} role="group" aria-label={t(locale, 'about.systemLabel')}>
+        <p class={styles['term__head']}><span>{SYSTEM.user}</span>@{SYSTEM.host}</p>
+        <dl class={styles['term__list']}>
+          {rows.map((row) => (
+            <Fragment>
+              <dt>{row.key}</dt>
+              <dd>{row.value}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    <p class={styles['term__prompt']} aria-hidden="true"><span>$</span> <i></i></p>
+  </div>
+</div>

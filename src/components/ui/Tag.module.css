@@ -1,0 +1,62 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 1px var(--space-2);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+  transition:
+    border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease),
+    background-color var(--duration) var(--ease);
+}
+
+.tag:hover {
+  border-color: var(--border-interactive);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.tag--inverted {
+  background: var(--inverse-bg);
+  border-color: var(--inverse-bg);
+  color: var(--inverse-text);
+  font-size: 11px;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.tag--inverted:hover {
+  background: var(--inverse-bg);
+  border-color: var(--inverse-bg);
+  color: var(--inverse-text);
+}
+
+@media (forced-colors: active) {
+  .tag,
+  .tag--inverted {
+    background: Canvas;
+    color: CanvasText;
+    border: var(--border-width) solid CanvasText;
+  }
+}
+
+.tag__logo {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.tag__logo svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.tag__logo svg[data-stroke] {
+  fill: none;
+  stroke: currentColor;
+}

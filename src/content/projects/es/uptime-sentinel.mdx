@@ -1,0 +1,84 @@
+---
+title: Uptime Sentinel
+slug: uptime-sentinel
+locale: es
+tagline: Monitor de disponibilidad serverless en AWS, con Terraform
+description: "Caso de estudio de Uptime Sentinel, un monitor de disponibilidad serverless en AWS con Terraform: defensas contra SSRF, lógica de alertas y escaneos en CI."
+stackTag: AWS / TERRAFORM
+period: oct – nov 2026
+role: Autor (proyecto individual)
+context: personal
+stack: [AWS Lambda, API Gateway, DynamoDB, SNS, EventBridge, CloudWatch, Terraform, Python]
+repoUrl: https://github.com/AlegreGonza/uptime-sentinel
+demoUrl: null
+order: 1
+featured: true
+---
+import ArchitectureDiagram from '@components/projects/ArchitectureDiagram.astro';
+
+## Contexto y problema
+
+Uptime Sentinel responde una sola pregunta: ¿mi sitio está arriba ahora, y estuvo arriba ayer? Se registra una URL una vez. Desde ahí el sistema la revisa cada 5 minutos, guarda el historial de cada chequeo y manda un email cuando el sitio se cae o se recupera. Todo se consulta por una API protegida o desde una CLI en la terminal.
+
+Lo armé para que fuera chico, auditable y barato. Corre solo sobre servicios serverless de AWS, así que no hay servidores que parchear ni mantener encendidos. Cada componente tiene una única responsabilidad y cada decisión de seguridad está documentada en el lugar donde se toma.
+
+Lo difícil no es el pedido HTTP. El checker consulta URLs elegidas por un usuario, y eso se puede abusar para llegar a servicios internos, como el endpoint de metadatos de AWS. El diseño tenía que monitorear sitios públicos cualesquiera sin convertirse en una puerta de entrada a la cuenta.
+
+## Restricciones
+
+- **Capa gratuita.** El proyecto está pensado para quedarse dentro de servicios gratuitos. El monitor se ejecuta unas 8.600 veces por mes, un volumen despreciable. La capa gratuita de API Gateway dura 12 meses y después los pedidos se cobran por llamada.
+- **Sin servidores.** Solo Lambda, DynamoDB, SNS, EventBridge y CloudWatch.
+- **Despliegue manual.** Terraform aplica la infraestructura desde mi máquina, con el estado en un bucket S3 con bloqueo nativo. Ningún pipeline aplica cambios en AWS.
+- **El costo condiciona la seguridad.** Las claves KMS, X-Ray, WAF y una VPC suman gasto. El checker necesita salida pública a internet, y una VPC exigiría un NAT Gateway.
+- **Límites de tiempo.** Cada chequeo tiene 15 segundos de plazo total, la Lambda checker tiene 25 segundos de timeout y el monitor lanza hasta 8 chequeos en paralelo.
+
+## Arquitectura
+
+EventBridge dispara el monitor cada 5 minutos. El monitor lee las URLs habilitadas de la tabla de objetivos e invoca al checker por cada una. El checker valida la URL, hace el pedido HTTPS y devuelve el código de estado, el error si hubo y los tiempos de DNS, conexión, TLS y respuesta. El monitor guarda cada resultado y publica en SNS cuando cambia el estado. Aparte, API Gateway con una API key expone cuatro rutas a través de la Lambda api.
+
+Cada componente solo puede escribir lo que su rol necesita. El checker es de solo lectura por diseño y nunca toca la base de datos. Dos alarmas de CloudWatch vigilan al propio monitor: una salta si no corre durante 15 minutos y la otra si una ejecución falla.
+
+<ArchitectureDiagram
+  id="uptime-sentinel"
+  title="Arquitectura de Uptime Sentinel"
+  listLabel="Alternativa textual del diagrama"
+  columns={[
+    ['EventBridge (5 min)', 'API Gateway + key'],
+    ['Lambda monitor', 'Lambda api'],
+    ['DynamoDB targets', 'DynamoDB checks', 'Lambda checker', 'SNS alerts'],
+    ['Email', 'Sitios monitoreados'],
+  ]}
+  links={[
+    ['EventBridge (5 min)', 'Lambda monitor'],
+    ['API Gateway + key', 'Lambda api'],
+    ['Lambda monitor', 'DynamoDB targets'],
+    ['Lambda monitor', 'DynamoDB checks'],
+    ['Lambda monitor', 'Lambda checker'],
+    ['Lambda monitor', 'SNS alerts'],
+    ['Lambda api', 'DynamoDB targets'],
+    ['Lambda api', 'Lambda checker'],
+    ['Lambda checker', 'Sitios monitoreados'],
+    ['SNS alerts', 'Email'],
+  ]}
+/>
+
+## Decisiones y compromisos
+
+1. **Se alerta por cambios de estado y no por cada chequeo fallido, porque un sitio caído llenaría la casilla de correo.** El primer fallo es una pre-alerta. Tres fallos seguidos disparan CAÍDA una sola vez, y no se repite en el cuarto. El costo es la demora: CAÍDA llega dos intervalos de chequeo, unos 10 minutos, después del primer fallo.
+2. **No se siguen las redirecciones, porque hacerlo con seguridad obliga a repetir la validación completa de la URL en cada salto.** Un 3xx se informa como el estado que devolvió el sitio y cuenta como arriba.
+3. **La conexión va a la IP ya validada y no al nombre de host, porque el DNS puede cambiar entre la validación y la conexión.** El checker resuelve el DNS y rechaza la URL si alguna dirección resuelta no es pública, incluidas las formas IPv4-mapped, 6to4, NAT64 y Teredo. Solo acepta HTTPS en el puerto 443 y sin credenciales en la URL.
+
+## Resultados
+
+1. **La lógica está cubierta por pruebas unitarias que nunca tocan AWS.** Usan mocks de boto3, sockets y HTTP, y cubren transiciones de alerta, paginación, fallos parciales e invocaciones en paralelo. Ver [`tests/test_monitor_alertas.py`](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/tests/test_monitor_alertas.py) y [`tests/test_checker.py`](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/tests/test_checker.py).
+2. **El escaneo de seguridad corre en cada push y pull request.** Gitleaks revisa los commits y Checkov analiza el Terraform. Checkov reporta 38 hallazgos, y cada uno está aceptado y documentado con su motivo: costo, diseño o que no aplica. Ver [`security.yml`](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/.github/workflows/security.yml) y la [tabla de hallazgos aceptados](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/README.md#accepted-checkov-findings).
+3. **Cada Lambda tiene solo los permisos que su rol necesita.** El monitor puede leer objetivos, escribir chequeos e invocar al checker, y el checker no tiene acceso a la base de datos. Ver [`monitor.tf`](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/infra/envs/dev/monitor.tf).
+
+## Evidencia
+
+- [README del repositorio](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/README.md): arquitectura, lógica de alertas, seguridad y costos.
+- [`src/checker.py`](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/src/checker.py): validación de la URL y conexión fijada a la IP.
+- [`src/monitor.py`](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/src/monitor.py): chequeos programados y transiciones de alerta.
+- [`src/risk.py`](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/src/risk.py): el índice de riesgo de 0 a 100.
+- [`infra/envs/dev`](https://github.com/AlegreGonza/uptime-sentinel/tree/HEAD/infra/envs/dev): el Terraform de cada recurso.
+- [`docs/architecture.jpg`](https://github.com/AlegreGonza/uptime-sentinel/blob/HEAD/docs/architecture.jpg): el diagrama de arquitectura original.

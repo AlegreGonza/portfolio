@@ -1,0 +1,28 @@
+.architecture-diagram {
+  margin-block: var(--space-6);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border-interactive);
+  border-radius: var(--radius-box);
+  color: var(--text-primary);
+}
+
+.architecture-diagram svg {
+  width: 100%;
+  height: auto;
+}
+
+.architecture-diagram__label {
+  font-family: var(--font-body);
+  font-size: var(--fs-eyebrow);
+}
+
+.architecture-diagram__list-label {
+  margin-block-start: var(--space-4);
+  font-size: var(--fs-meta);
+}
+
+.architecture-diagram__list {
+  padding-inline-start: var(--space-6);
+  font-size: var(--fs-meta);
+  color: var(--text-secondary);
+}

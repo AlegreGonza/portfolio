@@ -1,0 +1,57 @@
+---
+import styles from './MatrixRain.module.css';
+---
+<canvas class={styles['matrix-rain']} data-matrix aria-hidden="true"></canvas>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-matrix]');
+  const hero = canvas?.closest<HTMLElement>('[data-hero]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && hero && ctx) {
+    const SIZE = 16;
+    const GLYPHS = 'アカサタナハマヤラワ01<>{}[]/\\$#%&=+*'.split('');
+    const css = getComputedStyle(document.documentElement);
+    const fg = css.getPropertyValue('--text-primary').trim();
+    const bg = css.getPropertyValue('--bg-primary').trim();
+    let drops: number[] = [];
+    let hot = -1;
+
+    const resize = () => {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+      drops = Array.from({ length: Math.ceil(canvas.width / SIZE) }, () => Math.random() * -50);
+    };
+    const frame = () => {
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = 1;
+      ctx.font = `${SIZE}px monospace`;
+      drops.forEach((y, i) => {
+        ctx.fillStyle = i === hot ? '#ffffff' : fg;
+        ctx.fillText(GLYPHS[Math.floor(Math.random() * GLYPHS.length)] ?? '0', i * SIZE, y * SIZE);
+        drops[i] = y * SIZE > canvas.height && Math.random() > 0.975 ? 0 : y + 1;
+      });
+    };
+
+    resize();
+    for (let i = 0; i < 60; i++) frame();
+    addEventListener('resize', resize);
+    hero.addEventListener('pointermove', (e) => {
+      hot = Math.floor((e.clientX - canvas.getBoundingClientRect().left) / SIZE);
+    });
+    hero.addEventListener('pointerleave', () => {
+      hot = -1;
+    });
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let last = 0;
+    const tick = (t: number) => {
+      requestAnimationFrame(tick);
+      if (still.matches || t - last < 55) return;
+      last = t;
+      frame();
+    };
+    requestAnimationFrame(tick);
+  }
+</script>

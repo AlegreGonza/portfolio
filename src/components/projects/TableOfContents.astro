@@ -1,0 +1,16 @@
+---
+import styles from './TableOfContents.module.css';
+
+interface Props {
+  label: string;
+  headings: { depth: number; slug: string; text: string }[];
+}
+const { label, headings } = Astro.props;
+const items = headings.filter((h) => h.depth === 2);
+---
+<nav class:list={[styles['toc'], 'card-fx']} aria-labelledby="toc-title">
+  <p class={styles['toc__title']} id="toc-title"><em>{label}</em></p>
+  <ol class={styles['toc__list']}>
+    {items.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+  </ol>
+</nav>

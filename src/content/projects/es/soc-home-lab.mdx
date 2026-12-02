@@ -1,0 +1,77 @@
+---
+title: SOC Home Lab
+slug: soc-home-lab
+locale: es
+tagline: Laboratorio de detección y respuesta con seis ataques documentados
+description: "Caso de estudio de un laboratorio SOC propio: Suricata, Wazuh, TheHive, Cortex y un dominio Active Directory real, con seis ataques ejecutados y documentados."
+stackTag: SOC / BLUE TEAM
+period: sep – oct 2026
+role: Autor (proyecto individual)
+context: personal
+stack: [Suricata, Wazuh, TheHive, Cortex, Active Directory, Sysmon, Sigma, MITRE ATT&CK, Docker]
+repoUrl: https://github.com/AlegreGonza/soc-home-lab
+demoUrl: null
+order: 2
+featured: true
+---
+import ArchitectureDiagram from '@components/projects/ArchitectureDiagram.astro';
+
+## Contexto y problema
+
+Mi objetivo es un primer trabajo como analista SOC de nivel 1. En lugar de juntar certificados primero y construir después, invertí el orden. Cada habilidad de este laboratorio, desde la correlación de logs hasta la ingeniería de detección, la documentación de incidentes y la automatización SOAR, sale de resolver un problema real que apareció mientras armaba o atacaba el entorno.
+
+No son tutoriales con datasets armados de antemano. Cada ataque se ejecuta en vivo contra una máquina real, se detecta en tiempo real y después se investiga y se documenta. Todos los informes siguen el mismo formato: escenario, línea de tiempo de eventos crudos, investigación, IOCs, IOAs, mapeo a MITRE ATT&CK, severidad, acciones de respuesta, reglas de detección involucradas y habilidades demostradas.
+
+El repositorio está en construcción. Crece un caso de uso a la vez, y cada escenario nuevo suma sus reglas, su investigación y su informe.
+
+## Restricciones
+
+- **Un laboratorio casero aislado.** Cada ataque se ejecutó a propósito con fines educativos y de portfolio. Ninguna máquina, cuenta o dato pertenece a un tercero, y los datos que parecen sensibles, como archivos de contraseñas y credenciales de AD, son ficticios.
+- **Hardware modesto.** El manager de Wazuh corre en Docker sobre una PC con Windows. TheHive, Cortex y Elasticsearch corren en una VM aparte. Las víctimas son un Ubuntu Server y un controlador de dominio Windows Server 2022 para `soclab.local`, y Kali Linux es el atacante.
+- **La telemetría decide qué se puede detectar.** Ningún caso lo detecta Wazuh en abstracto. Cada uno depende de que una fuente de logs concreta llegue al manager.
+- **Puntos ciegos conocidos.** Los comandos sin `sudo` no dejan rastro en el pipeline de auditoría de comandos. El tráfico SSH y SCP cifrado oculta las transferencias de archivos tanto al NIDS como a los logs de aplicación. Windows no audita por defecto los derechos de replicación de directorio. La enumeración SAMR autenticada no genera ningún evento nativo de Windows.
+
+## Arquitectura
+
+El atacante llega a dos víctimas. El servidor Ubuntu corre Suricata como IDS de red y el agente de Wazuh para detección en el host y monitoreo de integridad de archivos. El controlador de dominio envía su log de seguridad de Windows y los eventos de Sysmon a través del agente de Wazuh. Los dos reportan al manager de Wazuh, que ejecuta todas las reglas nativas y personalizadas y pasa las alertas de alta confianza a TheHive mediante una integración, salteando el triaje manual.
+
+Cada detección nombra su fuente de evidencia. El `eve.json` de Suricata alimenta los casos de red. `auth.log` cubre SSH y el decoder nativo de sudo. Un pipeline propio de auditd a través de `audisp-syslog` registra las líneas de comando completas, porque `auth.log` muestra que `sudo` corrió pero no con qué argumentos. El FIM de Wazuh vigila directorios sensibles. Los Event IDs 4768, 4769, 4771, 4624 y 4740 más la creación de procesos de Sysmon cubren Active Directory.
+
+<ArchitectureDiagram
+  id="soc-home-lab"
+  title="Arquitectura de SOC Home Lab"
+  listLabel="Alternativa textual del diagrama"
+  columns={[
+    ['Kali (atacante)'],
+    ['Ubuntu + Suricata', 'DC01 Windows Server'],
+    ['Wazuh manager'],
+    ['TheHive + Cortex'],
+  ]}
+  links={[
+    ['Kali (atacante)', 'Ubuntu + Suricata'],
+    ['Kali (atacante)', 'DC01 Windows Server'],
+    ['Ubuntu + Suricata', 'Wazuh manager'],
+    ['DC01 Windows Server', 'Wazuh manager'],
+    ['Wazuh manager', 'TheHive + Cortex'],
+  ]}
+/>
+
+## Decisiones y compromisos
+
+1. **Las detecciones se redactan en Sigma y se convierten a Wazuh, en vez de escribir XML de Wazuh directamente, porque así la lógica no depende de un SIEM.** Cada caso guarda su carpeta `detection-rules` junto a su informe. El costo es un paso de conversión, y las reglas convertidas igual hay que validarlas con `wazuh-logtest` o con tráfico real.
+2. **Un pipeline propio de auditd reemplaza a `auth.log`, porque correlacionar por el comando exacto exige los argumentos completos.** Lo construí una vez en el Caso 02 y lo reutilicé sin cambios en el Caso 03. El costo es sumar piezas al host víctima.
+3. **La contención automática se limita a la IP atacante, con un timeout de 600 segundos, en vez de un bloqueo más amplio o permanente.** Un descarte de una sola IP que se libera solo se puede verificar de punta a punta, incluido el desbloqueo, sin dejar el laboratorio bloqueado. Wazuh Active Response ejecuta `firewall-drop` asociado a las reglas de fuerza bruta SSH.
+
+## Resultados
+
+1. **Hay seis casos de incidente documentados de punta a punta.** Cada uno tiene su informe, su mapeo a MITRE ATT&CK y sus reglas de detección, desde fuerza bruta SSH con exfiltración hasta un compromiso total de Active Directory y envenenamiento LLMNR. Ver el [índice de casos](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/README.md#incident-cases).
+2. **La contención automática se confirmó en vivo.** La IP atacante fue descartada por iptables y liberada al vencer el timeout, con capturas de ambos pasos. Ver el [Caso 04](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/incident-reports/case-04-active-response-ssh-bruteforce/README.md) y su [configuración de Active Response](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/incident-reports/case-04-active-response-ssh-bruteforce/detection-rules/wazuh-active-response.xml).
+3. **La cadena de Active Directory distingue con honestidad lo confirmado de lo pendiente.** La detección del password spray de Kerberos se confirmó en vivo. Las detecciones de DCSync, Kerberoasting y Golden Ticket están diseñadas y cargadas, pero esperan confirmación en vivo. Ver el [Caso 05](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/incident-reports/case-05-ad-dcsync-golden-ticket/README.md) y su [regla Sigma de DCSync](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/incident-reports/case-05-ad-dcsync-golden-ticket/detection-rules/sigma/dcsync_t1003_006.yml).
+
+## Evidencia
+
+- [README del repositorio](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/README.md): arquitectura, fuentes de datos, puntos ciegos y roadmap.
+- [Informe del Caso 01](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/incident-reports/case-01-bruteforce-exfiltration/README.md): fuerza bruta SSH y exfiltración de datos.
+- [Reglas de Wazuh del Caso 02](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/incident-reports/case-02-sudo-credential-dumping/detection-rules/wazuh-local_rules.xml): volcado de credenciales vía sudo.
+- [Informe del Caso 05](https://github.com/AlegreGonza/soc-home-lab/blob/HEAD/incident-reports/case-05-ad-dcsync-golden-ticket/README.md): compromiso de Active Directory.
+- [Playbooks](https://github.com/AlegreGonza/soc-home-lab/tree/HEAD/playbooks): playbooks de respuesta de los primeros cuatro casos.

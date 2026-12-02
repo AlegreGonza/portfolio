@@ -1,0 +1,41 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import pkg from '../../../package.json';
+import BracketLink from '@components/ui/BracketLink.astro';
+import RevisionLine from '@components/ui/RevisionLine.astro';
+import styles from './Footer.module.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class={styles['footer']}>
+  <div class={styles['footer__inner']}>
+    <p class={styles['footer__line']}>© {year} {t(locale, 'meta.siteName')} · v{pkg.version}</p>
+    <p class={styles['footer__line']}><RevisionLine locale={locale} /></p>
+    <BracketLink href="#main" label={t(locale, 'footer.backToTop')} />
+  </div>
+  <div class={styles['footer__tmux']} aria-hidden="true" data-tmux>
+    <span class={styles['footer__tmux-pane']}>[portfolio] 0:bash*</span>
+    <span data-tmux-path>~</span>
+    <span class={styles['footer__tmux-clock']}>gonzalo@portfolio <span data-tmux-clock>--:--</span></span>
+  </div>
+</footer>
+
+<script>
+  const path = document.querySelector<HTMLElement>('[data-tmux-path]');
+  const clock = document.querySelector<HTMLElement>('[data-tmux-clock]');
+  const sections = [...document.querySelectorAll<HTMLElement>('main section[id]')];
+  const base = '~' + location.pathname.replace(/\/$/, '');
+  const tick = () => {
+    if (clock) clock.textContent = new Date().toTimeString().slice(0, 5);
+    if (!path) return;
+    const cur = sections.filter((el) => el.getBoundingClientRect().top < innerHeight * 0.4).pop();
+    path.textContent = cur && cur.id !== 'hero' ? `~/${cur.id}` : base;
+  };
+  tick();
+  addEventListener('scroll', tick, { passive: true });
+  setInterval(tick, 30000);
+</script>

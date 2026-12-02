@@ -1,0 +1,108 @@
+---
+import { Font } from 'astro:assets';
+import SkipLink from '@components/ui/SkipLink.astro';
+import Header from '@components/layout/Header.astro';
+import Footer from '@components/layout/Footer.astro';
+import BackgroundFX from '@components/ui/BackgroundFX.astro';
+import '@styles/global.css';
+import { t, type Locale } from '@i18n/index.ts';
+import { LOCALES, localePath } from '@i18n/routes.ts';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description: string;
+  path?: string;
+  noindex?: boolean;
+  jsonLd?: object;
+}
+const { locale, title, description, path = '', noindex = false, jsonLd } = Astro.props;
+const site = Astro.site!;
+const fullTitle = title ? `${title} · ${t(locale, 'meta.siteName')}` : t(locale, 'meta.homeTitle');
+const url = (l: Locale) => new URL(localePath(l, path), site).href;
+const ogImage = new URL(`/og/og-${locale}.png`, site).href;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#040a07" />
+    <meta name="color-scheme" content="dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url(locale)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t(locale, 'meta.siteName')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(locale)} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'es_AR'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {LOCALES.map((l) => <link rel="alternate" hreflang={l} href={url(l)} />)}
+    <link rel="alternate" hreflang="x-default" href={url('en')} />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      setTimeout(function () {
+        if (!document.documentElement.hasAttribute('data-reveal-ready')) {
+          document.documentElement.classList.remove('js');
+        }
+      }, 2000);
+    </script>
+    <Font cssVariable="--font-mono" preload={[{ weight: '400', subset: 'latin' }]} />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-title" preload />
+  </head>
+  <body>
+    <BackgroundFX />
+    <SkipLink target="#main" label={t(locale, 'a11y.skipToContent')} />
+    <Header locale={locale} path={path} />
+    <slot />
+    <Footer locale={locale} />
+    <script>
+      console.log('%c> gonzalo@portfolio', 'color:#3dff7f;font:700 14px monospace');
+    </script>
+    <script>
+      if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+        let raf = 0;
+        addEventListener('pointermove', (e) => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            document.documentElement.style.setProperty('--mx', `${e.clientX}px`);
+            document.documentElement.style.setProperty('--my', `${e.clientY}px`);
+          });
+        }, { passive: true });
+      }
+    </script>
+    <script>
+      const revealTargets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (revealTargets.length) {
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        if (reduced.matches) {
+          revealTargets.forEach((el) => el.classList.add('is-visible'));
+        } else {
+          document.documentElement.setAttribute('data-reveal-ready', '');
+          const io = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            },
+            { rootMargin: '0px 0px -8% 0px', threshold: 0.04 },
+          );
+          revealTargets.forEach((el) => io.observe(el));
+        }
+      }
+    </script>
+  </body>
+</html>

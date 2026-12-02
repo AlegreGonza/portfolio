@@ -1,0 +1,16 @@
+---
+import { logoColorFor, logoFor } from '@lib/logos.ts';
+import styles from './Tag.module.css';
+
+interface Props {
+  label: string;
+  inverted?: boolean;
+}
+const { label, inverted = false } = Astro.props;
+const logo = inverted ? undefined : logoFor(label);
+const color = inverted ? undefined : logoColorFor(label);
+---
+<span class:list={[styles['tag'], inverted && styles['tag--inverted']]}>
+  {logo && <span class={styles['tag__logo']} style={color ? `color:${color}` : undefined} set:html={logo} />}
+  {label}
+</span>

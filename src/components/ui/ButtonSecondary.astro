@@ -1,0 +1,6 @@
+---
+import Button from './Button.astro';
+
+type Props = Omit<Parameters<typeof Button>[0], 'variant'>;
+---
+<Button {...Astro.props} variant="secondary" />

@@ -1,0 +1,42 @@
+.bracket-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-touch);
+  color: var(--text-secondary);
+  font-size: var(--fs-meta);
+  text-decoration: none;
+  transition: color var(--duration) var(--ease);
+}
+
+.bracket-link:hover {
+  color: var(--accent-cyan);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.bracket-link--current,
+.bracket-link[aria-current] {
+  padding-inline: var(--space-2);
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
+}
+
+.bracket-link--current:hover,
+.bracket-link[aria-current]:hover {
+  color: var(--inverse-text);
+}
+
+@media (min-width: 768px) {
+  .bracket-link {
+    min-height: var(--target-min);
+  }
+}
+
+@media (forced-colors: active) {
+  .bracket-link--current,
+  .bracket-link[aria-current] {
+    background: Canvas;
+    color: CanvasText;
+    border: var(--border-width) solid CanvasText;
+  }
+}

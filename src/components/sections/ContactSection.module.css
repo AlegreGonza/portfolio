@@ -1,0 +1,125 @@
+.contact {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-interactive);
+  border-radius: var(--radius-box);
+}
+
+.contact__prompt {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: none;
+  margin: 0;
+  padding-block-end: var(--space-3);
+  border-block-end: var(--border-width) dashed var(--border-muted);
+  color: var(--text-muted);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.contact__prompt span {
+  color: var(--text-primary);
+  text-shadow: var(--glow);
+}
+
+.contact__prompt::after {
+  content: '_';
+  color: var(--text-primary);
+  animation: contact-caret 1.2s step-end infinite;
+}
+
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+@keyframes contact-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .contact {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.contact__mail {
+  gap: var(--space-2);
+}
+
+.contact__status {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.contact__service {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: none;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.02em;
+}
+
+.contact__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  box-shadow: 0 0 10px var(--text-primary);
+  animation: contact-pulse 2.4s ease-in-out infinite;
+}
+
+.contact__facts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--fs-meta);
+}
+
+.contact__facts > div {
+  display: grid;
+  grid-template-columns: 9ch minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.contact__facts dt {
+  color: var(--text-muted);
+}
+
+.contact__facts dd {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@keyframes contact-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__dot {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .contact__dot {
+    background: CanvasText;
+    box-shadow: none;
+  }
+}

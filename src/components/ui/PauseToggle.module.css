@@ -1,0 +1,23 @@
+.pause-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  transition: color var(--duration) var(--ease);
+}
+
+.pause-toggle:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .pause-toggle {
+    min-height: var(--target-min);
+  }
+}

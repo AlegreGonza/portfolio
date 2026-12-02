@@ -1,0 +1,92 @@
+:root {
+  /* ── Base: verde profundo, casi negro ─────────────────────────── */
+  --bg-primary: #040a07;
+  --bg-surface: #071310;
+  --bg-elevated: #0a1b16;
+  --bg-hover: #0d241c;
+
+  /* ── Texto ────────────────────────────────────────────────────── */
+  --text-primary: #46ffa2;
+  --text-strong: #e6fff0;
+  --text-secondary: #9cc9b3;
+  --text-muted: #6b9a82;
+
+  /* ── Líneas y bordes ──────────────────────────────────────────── */
+  --border-muted: #143329;
+  --border-interactive: #2b6b52;
+
+  /* ── Inversos ─────────────────────────────────────────────────── */
+  --inverse-bg: #46ffa2;
+  --inverse-text: #03110a;
+
+  /* ── Acentos ──────────────────────────────────────────────────── */
+  --accent-cyan: #45e6ff;
+  --accent-amber: #ffc857;
+  --accent-red: #ff5d73;
+
+  /* ── Glitch / aberración cromática ────────────────────────────── */
+  --glitch-a: #38e8ff;
+  --glitch-b: #ff3d81;
+  --aberr-blue: #38e8ff;
+  --aberr-yellow: #ffc857;
+  --aberr-red: #ff3d81;
+
+  /* ── Marcas (solo para logos de certificaciones) ──────────────── */
+  --brand-fortinet: #ee3124;
+  --brand-cisco: #049fd9;
+  --brand-codigo: #00bda5;
+
+  /* ── Glow ─────────────────────────────────────────────────────── */
+  --glow: 0 0 16px rgba(70, 255, 162, 0.35);
+  --glow-strong: 0 0 28px rgba(70, 255, 162, 0.55);
+  --glow-cyan: 0 0 18px rgba(69, 230, 255, 0.35);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  --radius-box: 2px;
+  --max-width: 1120px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 200ms;
+
+  --font-body: var(--font-mono), ui-monospace, monospace;
+}
+
+:root {
+  --fs-eyebrow: 12px;
+  --fs-meta: 13px;
+  --fs-body: 16px;
+  --fs-h3: 18px;
+  --fs-h2: 48px;
+  --fs-button: 13.5px;
+  --tracking-eyebrow: 0.08em;
+  --tracking-button: 0.12em;
+  --border-width: 1px;
+  --ring-width: 2px;
+  --ring-offset: 3px;
+  --target-min: 24px;
+  --target-touch: 44px;
+  --pad-inline: 20px;
+  --icon-size: 20px;
+  --header-row: 56px;
+  --header-h: calc(var(--header-row) + var(--target-touch));
+}
+
+@media (min-width: 768px) {
+  :root { --pad-inline: 32px; }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --pad-inline: 48px;
+    --header-h: var(--header-row);
+  }
+}

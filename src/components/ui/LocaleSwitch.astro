@@ -1,0 +1,26 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import { LOCALES, localePath } from '@i18n/routes.ts';
+import BracketLink from './BracketLink.astro';
+
+interface Props {
+  locale: Locale;
+  path?: string;
+}
+const { locale, path = '' } = Astro.props;
+---
+<nav aria-label={t(locale, 'a11y.language')} data-locale-switch>
+  {LOCALES.map((l) => (
+    <span lang={l}>
+      <BracketLink href={localePath(l, path)} label={l.toUpperCase()} current={l === locale} />
+    </span>
+  ))}
+</nav>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-locale-switch] a').forEach((a) => {
+    a.addEventListener('click', () => {
+      a.hash = location.hash;
+    });
+  });
+</script>

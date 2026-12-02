@@ -1,0 +1,18 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import styles from './Section.module.css';
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+}
+const { id, eyebrow, title } = Astro.props;
+---
+<section class={styles['section']} id={id} aria-labelledby={`${id}-title`} data-reveal>
+  <div class={styles['section__head']}>
+    <SectionHeading eyebrow={eyebrow} title={title} id={`${id}-title`} />
+    <slot name="action" />
+  </div>
+  <div class={styles['section__body']}><slot /></div>
+</section>

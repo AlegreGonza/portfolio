@@ -1,0 +1,23 @@
+---
+import styles from './TerminalPane.module.css';
+
+interface Props {
+  title: string;
+  command: string;
+  lines: string[];
+}
+const { title, command, lines } = Astro.props;
+---
+<figure class={styles['terminal-pane']}>
+  <figcaption class={styles['terminal-pane__bar']}>
+    <span class={styles['terminal-pane__dots']} aria-hidden="true"><i></i><i></i><i></i></span>
+    {title}
+  </figcaption>
+  <div class={styles['terminal-pane__body']}>
+    <p class={styles['terminal-pane__cmd']}><span aria-hidden="true">$</span> {command}</p>
+    <ul class={styles['terminal-pane__out']}>
+      {lines.map((line) => <li>{line}</li>)}
+    </ul>
+    <p class={styles['terminal-pane__cmd']} aria-hidden="true">$ <span class={styles['terminal-pane__cursor']}></span></p>
+  </div>
+</figure>

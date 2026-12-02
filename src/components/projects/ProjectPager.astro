@@ -1,0 +1,15 @@
+---
+import styles from './ProjectPager.module.css';
+
+interface Props {
+  prev?: { href: string; label: string } | undefined;
+  next?: { href: string; label: string } | undefined;
+  prevLabel: string;
+  nextLabel: string;
+}
+const { prev, next, prevLabel, nextLabel } = Astro.props;
+---
+<nav class={styles['project-pager']} aria-label={`${prevLabel} / ${nextLabel}`}>
+  {prev ? <a class={styles['project-pager__link']} href={prev.href}><span>← {prevLabel}</span><strong>{prev.label}</strong></a> : <span />}
+  {next ? <a class={`${styles['project-pager__link']} ${styles['project-pager__link--next']}`} href={next.href}><span>{nextLabel} →</span><strong>{next.label}</strong></a> : <span />}
+</nav>

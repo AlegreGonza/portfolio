@@ -1,0 +1,89 @@
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fx__net {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.7;
+  -webkit-mask-image: radial-gradient(ellipse 78% 70% at 50% 42%, transparent 24%, #000 92%);
+  mask-image: radial-gradient(ellipse 78% 70% at 50% 42%, transparent 24%, #000 92%);
+}
+
+/* Banda de barrido del monitor. */
+.fx__sweep {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: -32vh;
+  height: 26vh;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(70, 255, 162, 0.05) 45%,
+    rgba(69, 230, 255, 0.03) 56%,
+    transparent
+  );
+  animation: fx-sweep 17s linear infinite;
+}
+
+@keyframes fx-sweep {
+  to {
+    transform: translate3d(0, 155vh, 0);
+  }
+}
+
+/* Grano de película: textura generada una vez y desplazada por CSS. */
+.fx__grain {
+  position: absolute;
+  inset: -50%;
+  background-image: var(--fx-noise);
+  background-size: 128px 128px;
+  opacity: 0.045;
+  animation: fx-grain 1.1s steps(4) infinite;
+}
+
+@keyframes fx-grain {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-2%, 1%, 0);
+  }
+  50% {
+    transform: translate3d(1%, -2%, 0);
+  }
+  75% {
+    transform: translate3d(2%, 2%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx__sweep,
+  .fx__grain {
+    animation: none;
+  }
+
+  .fx__net {
+    opacity: 0.35;
+  }
+}
+
+@media (forced-colors: active) {
+  .fx {
+    display: none;
+  }
+}
+
+@media print {
+  .fx {
+    display: none;
+  }
+}

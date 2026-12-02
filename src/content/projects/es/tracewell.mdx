@@ -1,0 +1,77 @@
+---
+title: Tracewell
+slug: tracewell
+locale: es
+tagline: Analizador de tráfico de red para triaje SOC, con reglas YAML
+description: "Caso de estudio de Tracewell, analizador de tráfico de red para triaje SOC: sesiones desde pcap, 17 reglas YAML mapeadas a MITRE ATT&CK y una API local segura."
+stackTag: PYTHON / SOC
+period: nov 2026
+role: Autor (proyecto individual)
+context: personal
+stack: [Python, FastAPI, React, Vite, YAML rules, MITRE ATT&CK, pywebview, Playwright]
+repoUrl: https://github.com/AlegreGonza/Tracewell
+demoUrl: null
+order: 3
+featured: true
+---
+import ArchitectureDiagram from '@components/projects/ArchitectureDiagram.astro';
+
+## Contexto y problema
+
+Un analista SOC junior suele empezar el triaje desde una captura de paquetes. Wireshark lo muestra todo, pero no dice qué merece atención primero. Tracewell abre un archivo `.pcap` o `.pcapng`, o captura en vivo, y agrupa los paquetes en sesiones. Después aplica reglas de detección definidas en YAML y muestra las alertas con severidad, técnica de MITRE ATT&CK y evidencia en una interfaz React.
+
+Lo armé como un MVP para ese analista, con foco didáctico: cada pantalla explica su equivalente en Wireshark. Además trae una captura de demo, así que la primera ejecución ya muestra alertas reales sin necesitar tráfico propio.
+
+Más allá de las sesiones y las alertas, incluye herramientas de triaje: notas y marcas de revisado, listas de IOC en texto, CSV y STIX 2.1, perfiles de host, una línea de tiempo del caso y un informe HTML pensado para pegar en un ticket.
+
+## Restricciones
+
+- **La herramienta analiza datos hostiles.** Una captura puede contener cualquier cosa, así que el contenido de los paquetes nunca puede tomarse como confiable ni mostrarse como marcado.
+- **Corre en la máquina del propio analista.** La API es de uso local, así que tiene que ser segura aunque escuche en un puerto.
+- **Memoria constante.** El lector procesa el archivo en streaming, de modo que las capturas grandes no tienen que caber en la RAM.
+- **Python 3.11 o superior.** La captura en vivo necesita Npcap o libpcap. Node.js solo hace falta para construir la interfaz cuando falta `frontend/dist`.
+- **Alcance de MVP.** Solo Ethernet, un análisis a la vez y sin ejecutable empaquetado. La página de limitaciones los lista como compromisos deliberados.
+
+## Arquitectura
+
+La interfaz React habla por HTTP, con un token, con un backend FastAPI. La capa de API tiene las rutas y la seguridad. Los controladores solo orquestan el estado. La capa de dominio tiene la lógica pura, con un paquete por tema y sus propias pruebas. La ventana de escritorio hecha con pywebview envuelve el mismo servidor, y el modo navegador lo sirve por separado.
+
+Las reglas de detección viven en `rules/*.yaml`, así que los umbrales cambian sin tocar código. Hay 17 archivos de reglas que cubren escaneos de puertos, barridos de hosts, beaconing, ráfagas NXDOMAIN tipo DGA, DNS sospechoso, túneles ICMP, SYN flood, fuerza bruta remota, subidas grandes, FTP en texto claro, user agents de escáneres, puertos sospechosos, movimiento lateral por SMB y RPC, problemas de certificados TLS y huellas JA4 maliciosas.
+
+<ArchitectureDiagram
+  id="tracewell"
+  title="Arquitectura de Tracewell"
+  listLabel="Alternativa textual del diagrama"
+  columns={[
+    ['React (Vite)'],
+    ['FastAPI + token'],
+    ['Controllers'],
+    ['Dominio (lógica pura)', 'rules/*.yaml'],
+  ]}
+  links={[
+    ['React (Vite)', 'FastAPI + token'],
+    ['FastAPI + token', 'Controllers'],
+    ['Controllers', 'Dominio (lógica pura)'],
+    ['rules/*.yaml', 'Dominio (lógica pura)'],
+  ]}
+/>
+
+## Decisiones y compromisos
+
+1. **Las reglas van en YAML y no en detectores escritos a mano en Python, porque así los umbrales cambian sin tocar código.** El costo es que los umbrales fijos pueden dar falsos positivos, por ejemplo con nombres de CDN de etiquetas largas. La regla de DNS tiene un parámetro `ignore_suffixes` para eso, y ignorar un dominio también esconde su abuso real, así que la lista debe quedar corta.
+2. **La API queda atada a `127.0.0.1` con un token aleatorio por arranque, en vez de abierta, porque cualquier página web puede intentar llamar a localhost.** Todas las rutas `/api` exigen el token, el servidor revisa los encabezados `Host` y `Origin`, y envía una CSP estricta y encabezados de seguridad.
+3. **El contenido del tráfico se trata como hostil y no se muestra tal como llega, porque una captura es una entrada controlada por el atacante.** Se muestra como texto, nunca como HTML, los recursos están acotados y ningún secreto entra en las alertas ni en los informes.
+
+## Resultados
+
+1. **La captura de demo produce tres alertas sobre 32 sesiones y 45 paquetes.** Son un escaneo de puertos, credenciales FTP en texto claro y una consulta DNS sospechosa, que dan un puntaje de riesgo de 49. Los 17 archivos de reglas están en la carpeta [`rules`](https://github.com/AlegreGonza/Tracewell/tree/HEAD/rules), cada uno mapeado a una técnica de MITRE ATT&CK.
+2. **Cada push corre un CI amplio.** El job de backend ejecuta ruff, bandit, pip-audit y pytest. El de frontend ejecuta lint, knip, pruebas, el build y una auditoría de dependencias. Un job aparte corre pruebas end-to-end con Playwright contra un backend real, y otro genera un SBOM CycloneDX. Ver [`ci.yml`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/.github/workflows/ci.yml).
+3. **Las dependencias están fijadas con hashes y las vulnerabilidades tienen un canal de reporte.** El instalador usa `requirements.lock` con versiones exactas y hashes, y el repositorio tiene una política de seguridad. Ver [`SECURITY.md`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/SECURITY.md) y las [notas de seguridad](https://github.com/AlegreGonza/Tracewell/blob/HEAD/docs/en/security.md).
+
+## Evidencia
+
+- [README del repositorio](https://github.com/AlegreGonza/Tracewell/blob/HEAD/README.es.md): funciones, inicio rápido, arquitectura y seguridad.
+- [`rules/port_scan.yaml`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/rules/port_scan.yaml) y [`rules/beaconing.yaml`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/rules/beaconing.yaml): dos de las reglas de detección.
+- [`backend/api/security.py`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/backend/api/security.py): token y revisión de `Host` y `Origin`.
+- [Documentación de reglas](https://github.com/AlegreGonza/Tracewell/blob/HEAD/docs/en/rules.md) y [limitaciones conocidas](https://github.com/AlegreGonza/Tracewell/blob/HEAD/docs/en/limitations.md), en inglés.
+- [`README.md`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/README.md): la versión en inglés.

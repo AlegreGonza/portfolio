@@ -1,0 +1,14 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import { revision } from '@lib/git.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { date, hash } = revision();
+const formatted = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+---
+<span>
+  {t(locale, 'footer.updated')} <time datetime={date.toISOString()}>{formatted}</time>{hash && ` · [${t(locale, 'footer.commit')} ${hash}]`}
+</span>

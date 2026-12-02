@@ -1,0 +1,44 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { t, type Locale } from '@i18n/index.ts';
+import { localePath } from '@i18n/routes.ts';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Container from '@components/layout/Container.astro';
+import BracketLink from '@components/ui/BracketLink.astro';
+import Tag from '@components/ui/Tag.astro';
+import styles from '@components/projects/CaseStudyPage.module.css';
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'blog'>;
+}
+const { locale, entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(d.date);
+---
+<BaseLayout locale={locale} title={d.title} description={d.description} path={`blog/${d.slug}/`}>
+  <main id="main">
+    <Container>
+      <article class={styles['case']}>
+        <BracketLink href={localePath(locale, 'blog/')} label={`← ${t(locale, 'blog.eyebrow')}`} />
+        <h1>{d.title}</h1>
+        <p>{t(locale, 'blog.published')} <time datetime={d.date.toISOString()}>{date}</time></p>
+        <ul class="tags">
+          {d.tags.map((tag) => <li><Tag label={tag} /></li>)}
+        </ul>
+        <div class={styles['case__body']}><Content /></div>
+      </article>
+    </Container>
+  </main>
+</BaseLayout>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+</style>

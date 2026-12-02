@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { t, type Locale } from '@i18n/index.ts';
+import { localePath } from '@i18n/routes.ts';
+import { Picture } from 'astro:assets';
+import { PROJECT_DESCRIPTIONS, PROJECT_IMAGES } from '@data/projects.ts';
+import BracketLink from '@components/ui/BracketLink.astro';
+import Tag from '@components/ui/Tag.astro';
+import styles from './ProjectFrame.module.css';
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'projects'>;
+}
+const { locale, entry } = Astro.props;
+const d = entry.data;
+const descriptionKey = PROJECT_DESCRIPTIONS[d.slug];
+const image = PROJECT_IMAGES[d.slug];
+if (!descriptionKey || !image) throw new Error(`ProjectFrame: missing card data for "${d.slug}"`);
+const caseUrl = localePath(locale, `projects/${d.slug}/`);
+---
+<article class={`${styles['project-frame']} card-fx`}>
+  <div class={styles['project-frame__media']} style={`background:${image.bg}`}>
+    <Picture class={styles['project-frame__image']} src={image.src} alt={`${d.title}: ${d.tagline}`} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 560px, 100vw" />
+  </div>
+  <div class={styles['project-frame__body']}>
+    <p><Tag label={d.stackTag} inverted /></p>
+    <h3>{d.title}</h3>
+    <p>{t(locale, descriptionKey)}</p>
+    <ul class={styles['project-frame__tags']}>
+      {d.stack.map((tag) => <li><Tag label={tag} /></li>)}
+    </ul>
+    <div class={styles['project-frame__links']}>
+      <BracketLink href={caseUrl} label={`${t(locale, 'projects.readCase')} →`} ariaLabel={`${t(locale, 'projects.readCase')}: ${d.title}`} />
+      {d.repoUrl && <BracketLink href={d.repoUrl} label={t(locale, 'projects.repo')} external newTabLabel={t(locale, 'a11y.newTab')} ariaLabel={`${t(locale, 'projects.repo')}: ${d.title} (${t(locale, 'a11y.newTab')})`} />}
+    </div>
+  </div>
+</article>

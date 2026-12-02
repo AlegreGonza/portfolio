@@ -1,0 +1,24 @@
+---
+import BracketLink from '@components/ui/BracketLink.astro';
+import styles from './HighlightCard.module.css';
+
+interface Props {
+  icon: string;
+  label: string;
+  title: string;
+  meta?: string;
+  text: string;
+  link?: { href: string; label: string; newTabLabel: string };
+}
+const { icon, label, title, meta, text, link } = Astro.props;
+---
+<li class={`${styles['highlight-card']} card-fx`}>
+  <svg class={styles['highlight-card__icon']} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d={icon} />
+  </svg>
+  <p class={styles['highlight-card__label']}>{label}</p>
+  <h3>{title}</h3>
+  {meta && <p class={styles['highlight-card__meta']}>{meta}</p>}
+  <p>{text}</p>
+  {link && <BracketLink href={link.href} label={link.label} external newTabLabel={link.newTabLabel} />}
+</li>

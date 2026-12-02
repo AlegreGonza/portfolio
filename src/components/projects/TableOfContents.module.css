@@ -1,0 +1,21 @@
+.toc {
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--border-interactive);
+  border-radius: var(--radius-box);
+}
+
+.toc__title {
+  color: var(--text-primary);
+}
+
+.toc__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.toc__list {
+  margin-block-start: var(--space-3);
+  padding-inline-start: var(--space-6);
+  font-size: var(--fs-meta);
+}

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Container from '@components/layout/Container.astro';
+import ShellError from '@components/ui/ShellError.astro';
+import ButtonPrimary from '@components/ui/ButtonPrimary.astro';
+import BracketLink from '@components/ui/BracketLink.astro';
+import { t } from '@i18n/index.ts';
+import { localePath } from '@i18n/routes.ts';
+const locale = 'es';
+---
+<BaseLayout locale={locale} title="404" description={t(locale, 'meta.homeDescription')} path="404/" noindex>
+  <main id="main">
+    <Container>
+      <h1>{t(locale, 'notFound.title')}</h1>
+      <ShellError />
+      <p class="not-found__hint">{t(locale, 'notFound.hint')}</p>
+      <p class="not-found__actions">
+        <ButtonPrimary label={t(locale, 'notFound.backHome')} href={localePath(locale)} />
+        <BracketLink href={`${localePath(locale)}#projects`} label="projects" />
+        <BracketLink href={`${localePath(locale)}#contact`} label="contact" />
+      </p>
+    </Container>
+  </main>
+</BaseLayout>

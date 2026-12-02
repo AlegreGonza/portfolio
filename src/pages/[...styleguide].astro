@@ -1,0 +1,76 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Container from '@components/layout/Container.astro';
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import BracketLink from '@components/ui/BracketLink.astro';
+import ButtonPrimary from '@components/ui/ButtonPrimary.astro';
+import ButtonSecondary from '@components/ui/ButtonSecondary.astro';
+import Tag from '@components/ui/Tag.astro';
+import TabGrid from '@components/ui/TabGrid.astro';
+import PauseToggle from '@components/ui/PauseToggle.astro';
+
+export function getStaticPaths() {
+  const enabled = import.meta.env.DEV || import.meta.env.MODE === 'styleguide';
+  return enabled ? [{ params: { styleguide: 'styleguide' } }] : [];
+}
+---
+<BaseLayout locale="en" title="Styleguide" path="styleguide" noindex description="Internal component styleguide. Not part of the production site, never indexed, listed in no sitemap.">
+  <main id="main">
+    <Container>
+      <h1>Styleguide</h1>
+
+      <SectionHeading eyebrow="Primitive" title="BracketLink" id="bracket-link" />
+      <p>
+        <BracketLink href="#bracket-link" label="Rest" />
+        <BracketLink href="#bracket-link" label="Current" current />
+        <BracketLink href="https://example.com" label="External" external newTabLabel="opens in a new tab" />
+      </p>
+
+      <SectionHeading eyebrow="Primitive" title="Buttons" id="buttons" />
+      <p>
+        <ButtonPrimary label="Primary" href="#buttons" />
+        <ButtonPrimary label="Primary button" type="button" />
+        <ButtonSecondary label="Secondary" href="#buttons" />
+        <ButtonSecondary label="External" href="https://example.com" external newTabLabel="opens in a new tab" />
+      </p>
+
+      <SectionHeading eyebrow="Primitive" title="Tag" id="tag" />
+      <p>
+        <Tag label="Normal" />
+        <Tag label="Inverted" inverted />
+      </p>
+
+      <SectionHeading eyebrow="Primitive" title="TabGrid" id="tab-grid" />
+      <TabGrid
+        label="Sample tabs"
+        items={[
+          { label: 'First', href: '#tab-grid', current: true },
+          { label: 'Second', href: '#tab-grid' },
+          { label: 'Third', href: '#tab-grid' },
+        ]}
+      />
+
+      <SectionHeading eyebrow="Primitive" title="PauseToggle" id="pause-toggle" />
+      <div id="demo-motion" class="demo-motion"><span class="demo-motion__box"></span></div>
+      <PauseToggle controls="demo-motion" pauseLabel="Pause" playLabel="Play" />
+    </Container>
+  </main>
+</BaseLayout>
+
+<style>
+  .demo-motion {
+    width: 64px;
+    height: 64px;
+    margin-block: var(--space-4);
+  }
+  .demo-motion__box {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: var(--border-width) solid var(--text-primary);
+    animation: spin 40s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>

@@ -1,0 +1,22 @@
+.terminal-art {
+  width: 100%;
+  height: auto;
+  color: var(--border-interactive);
+  filter: drop-shadow(var(--glow));
+}
+
+.terminal-art__text {
+  font-family: var(--font-body);
+  font-size: var(--fs-eyebrow);
+  color: var(--text-secondary);
+}
+
+.terminal-art__cursor {
+  animation: cursor 1s step-end infinite;
+}
+
+@keyframes cursor {
+  50% {
+    opacity: 0;
+  }
+}

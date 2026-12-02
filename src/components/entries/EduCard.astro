@@ -1,0 +1,27 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import type { Course } from '@data/education.ts';
+import { Image } from 'astro:assets';
+import unne from '../../assets/images/unne.png';
+import devlights from '../../assets/images/devlights.png';
+import Tag from '@components/ui/Tag.astro';
+import styles from './EduCard.module.css';
+
+interface Props {
+  locale: Locale;
+  course: Course;
+}
+const { locale, course } = Astro.props;
+const logos = { unne, devlights };
+---
+<li class={`${styles['edu-card']} card-fx`}>
+  <div class={styles['edu-card__head']}>
+    <Image class={styles['edu-card__logo']} src={logos[course.logo]} width={128} alt="" />
+    <div>
+      <h3>{t(locale, course.title)}</h3>
+      <p class={styles['edu-card__issuer']}>{course.issuer}</p>
+      {course.inProgress && <p class={styles['edu-card__status']}><Tag label={t(locale, 'education.inProgress')} inverted /></p>}
+    </div>
+  </div>
+  {course.detail && <p class={styles['edu-card__detail']}>{t(locale, course.detail)}</p>}
+</li>

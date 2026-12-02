@@ -1,0 +1,77 @@
+---
+title: Tracewell
+slug: tracewell
+locale: en
+tagline: Network traffic analyzer for SOC triage, with YAML rules
+description: "Case study of Tracewell, a network traffic analyzer for SOC triage: pcap sessions, 17 YAML detection rules mapped to MITRE ATT&CK, and a hardened local API."
+stackTag: PYTHON / SOC
+period: Nov 2026
+role: Author (solo project)
+context: personal
+stack: [Python, FastAPI, React, Vite, YAML rules, MITRE ATT&CK, pywebview, Playwright]
+repoUrl: https://github.com/AlegreGonza/Tracewell
+demoUrl: null
+order: 3
+featured: true
+---
+import ArchitectureDiagram from '@components/projects/ArchitectureDiagram.astro';
+
+## Context / Problem
+
+A junior SOC analyst often starts triage from a packet capture. Wireshark shows everything, but it does not say what deserves attention first. Tracewell opens a `.pcap` or `.pcapng` file, or captures live, and groups the packets into sessions. It then runs YAML-defined detection rules and shows alerts with severity, MITRE ATT&CK technique and evidence in a React interface.
+
+I built it as an MVP for that analyst, with a teaching focus: every screen explains its Wireshark equivalent. It also ships with a demo capture, so the first run shows real alerts without needing any traffic of your own.
+
+Beyond sessions and alerts, it includes triage tools: notes and reviewed marks, IOC lists in text, CSV and STIX 2.1, host profiles, a case timeline, and an HTML report meant to be pasted into a ticket.
+
+## Constraints
+
+- **The tool analyzes hostile data.** A capture can contain anything, so packet content must never be trusted or rendered as markup.
+- **It runs on the analyst's own machine.** The API is for local use, so it has to be safe even though it listens on a port.
+- **Constant memory.** The reader streams the file, so large captures do not have to fit in RAM.
+- **Python 3.11 or newer.** Live capture needs Npcap or libpcap. Node.js is needed only to build the interface when `frontend/dist` is missing.
+- **MVP scope.** Ethernet only, one analysis at a time and no packaged executable. The limitations page lists these as deliberate trade-offs.
+
+## Architecture
+
+The React interface talks over HTTP, with a token, to a FastAPI backend. The API layer holds routes and security. Controllers only orchestrate state. The domain layer holds pure logic, with one package per topic and its own tests. The desktop window built with pywebview wraps the same server, and browser mode serves it on its own.
+
+Detection rules live in `rules/*.yaml`, so thresholds change without touching code. There are 17 rule files, covering port scans, host sweeps, beaconing, DGA-style NXDOMAIN bursts, suspicious DNS, ICMP tunnels, SYN floods, remote brute force, large uploads, cleartext FTP, scanner user agents, suspicious ports, SMB and RPC lateral movement, TLS certificate issues and malicious JA4 fingerprints.
+
+<ArchitectureDiagram
+  id="tracewell"
+  title="Tracewell architecture"
+  listLabel="Text alternative to the diagram"
+  columns={[
+    ['React (Vite)'],
+    ['FastAPI + token'],
+    ['Controllers'],
+    ['Domain (pure logic)', 'rules/*.yaml'],
+  ]}
+  links={[
+    ['React (Vite)', 'FastAPI + token'],
+    ['FastAPI + token', 'Controllers'],
+    ['Controllers', 'Domain (pure logic)'],
+    ['rules/*.yaml', 'Domain (pure logic)'],
+  ]}
+/>
+
+## Decisions & tradeoffs
+
+1. **Rules live in YAML, not in detectors hard-coded in Python, because thresholds then change without touching code.** The cost is that fixed thresholds can produce false positives, for example on CDN hostnames with long labels. The DNS rule has an `ignore_suffixes` parameter for that, and ignoring a domain also hides real abuse of it, so the list should stay short.
+2. **The API is bound to `127.0.0.1` with a random token per start, not left open, because any web page can try to call localhost.** Every `/api` route requires the token, the server checks the `Host` and `Origin` headers, and it sends a strict CSP and security headers.
+3. **Traffic content is treated as hostile and never displayed as received, because a capture is attacker-controlled input.** It is rendered as text, never as HTML, resources are bounded, and no secrets go into alerts or reports.
+
+## Results
+
+1. **The demo capture produces three alerts out of 32 sessions and 45 packets.** They are a port scan, cleartext FTP credentials and a suspicious DNS query, which give a risk score of 49. The 17 rule files are in the [`rules`](https://github.com/AlegreGonza/Tracewell/tree/HEAD/rules) folder, each mapped to a MITRE ATT&CK technique.
+2. **Every push runs a broad CI.** The backend job runs ruff, bandit, pip-audit and pytest. The frontend job runs lint, knip, tests, the build and a dependency audit. A separate job runs Playwright end-to-end tests against a real backend, and another generates a CycloneDX SBOM. See [`ci.yml`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/.github/workflows/ci.yml).
+3. **Dependencies are pinned with hashes, and vulnerabilities have a reporting channel.** The installer uses `requirements.lock` with exact versions and hashes, and the repository has a security policy. See [`SECURITY.md`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/SECURITY.md) and the [security notes](https://github.com/AlegreGonza/Tracewell/blob/HEAD/docs/en/security.md).
+
+## Evidence
+
+- [Repository README](https://github.com/AlegreGonza/Tracewell/blob/HEAD/README.md): features, quick start, architecture and security.
+- [`rules/port_scan.yaml`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/rules/port_scan.yaml) and [`rules/beaconing.yaml`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/rules/beaconing.yaml): two of the detection rules.
+- [`backend/api/security.py`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/backend/api/security.py): token, `Host` and `Origin` checks.
+- [Rules documentation](https://github.com/AlegreGonza/Tracewell/blob/HEAD/docs/en/rules.md) and [known limitations](https://github.com/AlegreGonza/Tracewell/blob/HEAD/docs/en/limitations.md).
+- [`README.es.md`](https://github.com/AlegreGonza/Tracewell/blob/HEAD/README.es.md): the Spanish version.

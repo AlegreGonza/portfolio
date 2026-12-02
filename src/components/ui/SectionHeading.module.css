@@ -1,0 +1,32 @@
+.section-heading__eyebrow {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.section-heading__eyebrow::before {
+  content: '[' counter(section, decimal-leading-zero) '] $ ';
+  color: var(--text-muted);
+}
+
+.section-heading__title {
+  position: relative;
+  margin-block-start: var(--space-2);
+  padding-block-end: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.section-heading__title::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 56px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--text-primary), transparent);
+  box-shadow: var(--glow);
+}

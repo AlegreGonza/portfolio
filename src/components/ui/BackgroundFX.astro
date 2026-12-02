@@ -1,0 +1,193 @@
+---
+import styles from './BackgroundFX.module.css';
+---
+<div class={styles['fx']} aria-hidden="true" data-fx>
+  <canvas class={styles['fx__net']} data-fx-net></canvas>
+  <span class={styles['fx__sweep']}></span>
+  <span class={styles['fx__grain']} data-fx-grain></span>
+</div>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-fx-net]');
+  const grain = document.querySelector<HTMLElement>('[data-fx-grain]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* Textura de grano: se genera una sola vez y se reutiliza como fondo CSS. */
+  if (grain) {
+    const size = 96;
+    const noise = document.createElement('canvas');
+    noise.width = size;
+    noise.height = size;
+    const nctx = noise.getContext('2d');
+    if (nctx) {
+      const image = nctx.createImageData(size, size);
+      for (let i = 0; i < image.data.length; i += 4) {
+        const value = 40 + Math.random() * 180;
+        image.data[i] = value;
+        image.data[i + 1] = value;
+        image.data[i + 2] = value;
+        image.data[i + 3] = 255;
+      }
+      nctx.putImageData(image, 0, 0);
+      grain.style.setProperty('--fx-noise', `url("${noise.toDataURL('image/png')}")`);
+    }
+  }
+
+  /* Topología de red: nodos, enlaces y paquetes. Un solo rAF, ~25 fps. */
+  if (canvas && !reduced.matches) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const css = getComputedStyle(document.documentElement);
+      const color = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+      const green = color('--text-primary', '#46ffa2');
+      const cyan = color('--accent-cyan', '#45e6ff');
+      const red = color('--accent-red', '#ff5d73');
+
+      type Node = { x: number; y: number; r: number };
+      type Edge = { a: number; b: number };
+      type Packet = { e: number; t: number; v: number; blocked: boolean; stop: number };
+
+      let w = 0;
+      let h = 0;
+      let nodes: Node[] = [];
+      let edges: Edge[] = [];
+      let packets: Packet[] = [];
+
+      const build = () => {
+        const dpr = Math.min(devicePixelRatio || 1, 1.5);
+        w = innerWidth;
+        h = innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.max(7, Math.min(16, Math.round((w * h) / 130_000)));
+        nodes = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.2 + Math.random() * 1.5,
+        }));
+
+        edges = [];
+        const seen = new Set<string>();
+        nodes.forEach((node, i) => {
+          nodes
+            .map((other, j) => ({ j, d: Math.hypot(other.x - node.x, other.y - node.y) }))
+            .filter((other) => other.j !== i)
+            .sort((a, b) => a.d - b.d)
+            .slice(0, 2)
+            .forEach(({ j }) => {
+              const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                edges.push({ a: i, b: j });
+              }
+            });
+        });
+
+        packets = edges.flatMap((_, i) =>
+          Array.from({ length: Math.random() < 0.45 ? 2 : 1 }, () => ({
+            e: i,
+            t: Math.random(),
+            v: 0.0009 + Math.random() * 0.0018,
+            blocked: Math.random() < 0.12,
+            stop: 0.4 + Math.random() * 0.3,
+          })),
+        );
+      };
+
+      const frame = () => {
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.globalAlpha = 0.07;
+        ctx.strokeStyle = green;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const edge of edges) {
+          const from = nodes[edge.a];
+          const to = nodes[edge.b];
+          if (!from || !to) continue;
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x, to.y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = green;
+        for (const node of nodes) {
+          ctx.globalAlpha = 0.14;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.r * 3.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.5;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const packet of packets) {
+          packet.t += packet.v * 40;
+          const limit = packet.blocked ? packet.stop : 1;
+          if (packet.t > limit) {
+            packet.t = 0;
+            packet.blocked = Math.random() < 0.12;
+            packet.stop = 0.4 + Math.random() * 0.3;
+          }
+          const edge = edges[packet.e];
+          if (!edge) continue;
+          const from = nodes[edge.a];
+          const to = nodes[edge.b];
+          if (!from || !to) continue;
+          const x = from.x + (to.x - from.x) * packet.t;
+          const y = from.y + (to.y - from.y) * packet.t;
+          ctx.globalAlpha = 0.8;
+          ctx.fillStyle = packet.blocked ? red : packet.e % 4 === 0 ? cyan : green;
+          ctx.beginPath();
+          ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+      };
+
+      let last = 0;
+      const tick = (time: number) => {
+        requestAnimationFrame(tick);
+        if (document.hidden || reduced.matches) return;
+        if (time - last < 40) return;
+        last = time;
+        frame();
+      };
+
+      build();
+      frame();
+      addEventListener('resize', build, { passive: true });
+      requestAnimationFrame(tick);
+    }
+  }
+
+  /* Glitch puntual del hero cuando se scrollea rápido. */
+  if (!reduced.matches) {
+    let lastY = scrollY;
+    let lastT = performance.now();
+    let cool = 0;
+    addEventListener(
+      'scroll',
+      () => {
+        const now = performance.now();
+        const dy = Math.abs(scrollY - lastY);
+        const dt = Math.max(now - lastT, 16);
+        if (now > cool && dy > 24 && dy / dt > 1.4) {
+          const hero = document.querySelector<HTMLElement>('[data-hero]');
+          if (hero) {
+            hero.setAttribute('data-glitch', '');
+            cool = now + 1000;
+            setTimeout(() => hero.removeAttribute('data-glitch'), 170);
+          }
+        }
+        lastY = scrollY;
+        lastT = now;
+      },
+      { passive: true },
+    );
+  }
+</script>

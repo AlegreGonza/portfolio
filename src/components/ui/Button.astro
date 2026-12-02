@@ -1,0 +1,27 @@
+---
+import styles from './Button.module.css';
+
+interface Props {
+  label: string;
+  variant: 'primary' | 'secondary';
+  href?: string;
+  type?: 'button' | 'submit';
+  external?: boolean;
+  newTabLabel?: string;
+}
+const { label, variant, href, type = 'button', external = false, newTabLabel } = Astro.props;
+if (external && !newTabLabel) throw new Error(`Button "${label}": external links need newTabLabel`);
+const classes = [styles['button'], styles[`button--${variant}`]];
+const text = external ? `${label} ↗` : label;
+---
+{href ? (
+  <a
+    class:list={classes}
+    href={href}
+    aria-label={external ? `${label} (${newTabLabel})` : undefined}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+  >{text}</a>
+) : (
+  <button class:list={classes} type={type}>{text}</button>
+)}

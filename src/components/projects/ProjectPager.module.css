@@ -1,0 +1,29 @@
+.project-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block: var(--space-16);
+}
+
+.project-pager__link {
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--target-touch);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--border-interactive);
+  border-radius: var(--radius-box);
+  color: var(--text-primary);
+  font-size: var(--fs-meta);
+  text-decoration: none;
+  transition: border-color var(--duration) var(--ease);
+}
+
+.project-pager__link:hover {
+  border-color: var(--text-primary);
+}
+
+.project-pager__link--next {
+  text-align: end;
+  margin-inline-start: auto;
+}

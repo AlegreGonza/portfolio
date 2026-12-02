@@ -1,0 +1,40 @@
+.footer {
+  border-block-start: var(--border-width) solid var(--border-muted);
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding: var(--space-8) var(--pad-inline);
+}
+
+.footer__line {
+  font-size: var(--fs-meta);
+}
+
+.footer__tmux {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-1) var(--pad-inline);
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.footer__tmux-clock {
+  font-weight: 700;
+}
+
+@media (max-width: 479px) {
+  .footer__tmux-pane {
+    display: none;
+  }
+}

@@ -1,0 +1,30 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import type { Cert } from '@data/certs.ts';
+import { Image } from 'astro:assets';
+import codigoFacilito from '../../assets/images/codigo-facilito.webp';
+import { logoBySlug } from '@lib/logos.ts';
+import styles from './CertCard.module.css';
+
+interface Props {
+  locale: Locale;
+  cert: Cert;
+}
+const { locale, cert } = Astro.props;
+const logo = cert.logo ? logoBySlug(cert.logo) : undefined;
+const images: Record<string, ImageMetadata> = { 'codigo-facilito': codigoFacilito };
+const image = cert.image ? images[cert.image] : undefined;
+---
+<li class:list={[styles['cert-card'], 'card-fx', cert.brand && styles[`cert-card--${cert.brand}`]]}>
+  <div class={styles['cert-card__top']} aria-hidden="true">
+    <div class={styles['cert-card__logo']}>
+      {logo ? <span set:html={logo} /> : image ? <Image src={image} width={96} alt="" /> : <span class={styles['cert-card__monogram']}>{cert.monogram}</span>}
+    </div>
+    <svg class={styles['cert-card__seal']} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4 12 14.01l-3-3" />
+    </svg>
+  </div>
+  <h3 class={styles['cert-card__title']}>{cert.title}</h3>
+  <p class={styles['cert-card__issuer']}>{cert.issuer}</p>
+  {cert.skills && <p class={styles['cert-card__meta']}>{t(locale, 'cert.skills')}: {t(locale, cert.skills)}</p>}
+</li>

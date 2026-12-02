@@ -1,0 +1,14 @@
+---
+import styles from './SectionHeading.module.css';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  id: string;
+}
+const { eyebrow, title, id } = Astro.props;
+---
+<div class={styles['section-heading']}>
+  <p class={styles['section-heading__eyebrow']}>{eyebrow}</p>
+  <h2 class={styles['section-heading__title']} id={id}>{title}</h2>
+</div>

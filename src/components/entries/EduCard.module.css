@@ -1,0 +1,34 @@
+.edu-card {
+  padding: var(--space-6);
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-box);
+}
+
+.edu-card__issuer {
+  margin-block-start: var(--space-1);
+  font-size: var(--fs-meta);
+}
+
+.edu-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.edu-card__logo {
+  flex: none;
+  width: var(--space-16);
+  height: var(--space-16);
+  object-fit: contain;
+  object-position: center;
+}
+
+
+.edu-card__detail {
+  margin-block-start: var(--space-3);
+}
+
+.edu-card__status {
+  margin-block-start: var(--space-2);
+}

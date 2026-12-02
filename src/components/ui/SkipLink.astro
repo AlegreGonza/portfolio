@@ -1,0 +1,10 @@
+---
+import styles from './SkipLink.module.css';
+
+interface Props {
+  target: string;
+  label: string;
+}
+const { target, label } = Astro.props;
+---
+<a class={styles['skip-link']} href={target}>{label}</a>

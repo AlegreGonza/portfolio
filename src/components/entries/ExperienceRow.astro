@@ -1,0 +1,25 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import type { Job } from '@data/experience.ts';
+import Tag from '@components/ui/Tag.astro';
+import styles from './ExperienceRow.module.css';
+
+interface Props {
+  locale: Locale;
+  job: Job;
+}
+const { locale, job } = Astro.props;
+const fmt = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const period = `${fmt.format(new Date(job.start))} – ${fmt.format(new Date(job.end))}`;
+---
+<li class={styles['experience-row']}>
+  <p class={styles['experience-row__meta']}>
+    <span>{job.org}{job.partTime ? ` · ${t(locale, 'experience.partTime')}` : ''}</span>
+    <span>{period}</span>
+  </p>
+  <h3>{t(locale, job.role)}</h3>
+  {job.bullets.map((key) => <p class={styles['experience-row__text']}>{t(locale, key)}</p>)}
+  <ul class={styles['experience-row__tags']}>
+    {job.tags.map((tag) => <li><Tag label={tag} /></li>)}
+  </ul>
+</li>

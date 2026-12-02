@@ -1,0 +1,66 @@
+---
+import { render, getCollection, type CollectionEntry } from 'astro:content';
+import { t, type Locale } from '@i18n/index.ts';
+import { localePath } from '@i18n/routes.ts';
+import { caseJsonLd } from '@lib/seo.ts';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Container from '@components/layout/Container.astro';
+import BracketLink from '@components/ui/BracketLink.astro';
+import RevisionLine from '@components/ui/RevisionLine.astro';
+import { Picture } from 'astro:assets';
+import { PROJECT_IMAGES, PROJECT_TERMINALS } from '@data/projects.ts';
+import TerminalPane from './TerminalPane.astro';
+import MetaGrid from './MetaGrid.astro';
+import TableOfContents from './TableOfContents.astro';
+import ProjectPager from './ProjectPager.astro';
+import styles from './CaseStudyPage.module.css';
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'projects'>;
+}
+const { locale, entry } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+
+const all = (await getCollection('projects', (e) => e.data.locale === locale)).sort((a, b) => a.data.order - b.data.order);
+const i = all.findIndex((e) => e.id === entry.id);
+const toLink = (e?: CollectionEntry<'projects'>) =>
+  e ? { href: localePath(locale, `projects/${e.data.slug}/`), label: e.data.title } : undefined;
+
+const meta = [
+  { label: t(locale, 'case.role'), value: d.role },
+  { label: t(locale, 'case.period'), value: d.period },
+  { label: t(locale, 'case.context'), value: t(locale, `case.context.${d.context}`) },
+  { label: t(locale, 'case.stack'), value: d.stack.join(' · ') },
+  ...(d.repoUrl ? [{ label: t(locale, 'case.repository'), value: d.repoUrl.replace('https://', ''), href: d.repoUrl }] : []),
+  ...(d.demoUrl ? [{ label: t(locale, 'case.demo'), value: d.demoUrl.replace('https://', ''), href: d.demoUrl }] : []),
+];
+const terminal = PROJECT_TERMINALS[d.slug];
+const image = PROJECT_IMAGES[d.slug];
+const jsonLd = caseJsonLd(Astro.site!, locale, {
+  title: d.title,
+  description: d.description,
+  url: new URL(localePath(locale, `projects/${d.slug}/`), Astro.site!).href,
+  stack: d.stack,
+  repoUrl: d.repoUrl,
+});
+---
+<BaseLayout locale={locale} title={d.title} description={d.description} path={`projects/${d.slug}/`} jsonLd={jsonLd}>
+  <main id="main">
+    <Container>
+      <div class={styles['case']}>
+        <BracketLink href={`${localePath(locale)}#projects`} label={`← ${t(locale, 'case.breadcrumb')}`} />
+        <h1>{d.title}</h1>
+        <p class={styles['case__tagline']}>{d.tagline}</p>
+        {image && <Picture class={styles['case__cover']} src={image.src} alt={`${d.title}: ${d.tagline}`} formats={['avif', 'webp']} widths={[640, 1000, 1400]} sizes="(min-width: 1120px) 1080px, 100vw" />}
+        {terminal && <TerminalPane title={d.repoUrl?.replace('https://', '') ?? d.title} command={terminal.command} lines={terminal.lines} />}
+        <MetaGrid items={meta} />
+        <TableOfContents label={t(locale, 'case.toc')} headings={headings} />
+        <div class={styles['case__body']}><Content /></div>
+        <p class={styles['case__revision']}><RevisionLine locale={locale} /></p>
+        <ProjectPager prev={toLink(all[i - 1])} next={toLink(all[i + 1])} prevLabel={t(locale, 'case.prev')} nextLabel={t(locale, 'case.next')} />
+      </div>
+    </Container>
+  </main>
+</BaseLayout>

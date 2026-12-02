@@ -1,0 +1,22 @@
+---
+import styles from './TabGrid.module.css';
+
+interface Props {
+  label: string;
+  items: { label: string; href: string; current?: boolean }[];
+}
+const { label, items } = Astro.props;
+---
+<nav aria-label={label}>
+  <ul class={styles['tab-grid']}>
+    {items.map((item) => (
+      <li class={styles['tab-grid__item']}>
+        <a
+          class:list={[styles['tab-grid__link'], item.current && styles['tab-grid__link--current']]}
+          href={item.href}
+          aria-current={item.current ? 'page' : undefined}
+        >{item.label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

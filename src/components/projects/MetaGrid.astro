@@ -1,0 +1,16 @@
+---
+import styles from './MetaGrid.module.css';
+
+interface Props {
+  items: { label: string; value: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+<dl class:list={[styles['meta-grid'], 'card-fx']}>
+  {items.map((item) => (
+    <div class={styles['meta-grid__item']}>
+      <dt class={styles['meta-grid__label']}>{item.label}</dt>
+      <dd>{item.href ? <a href={item.href}>{item.value}</a> : item.value}</dd>
+    </div>
+  ))}
+</dl>

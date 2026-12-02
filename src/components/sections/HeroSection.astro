@@ -1,0 +1,56 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import { localePath } from '@i18n/routes.ts';
+import { GITHUB_URL } from '@lib/site.ts';
+import ButtonPrimary from '@components/ui/ButtonPrimary.astro';
+import ButtonSecondary from '@components/ui/ButtonSecondary.astro';
+import MatrixRain from '@components/ui/MatrixRain.astro';
+import TerminalArt from '@components/ui/TerminalArt.astro';
+import styles from './HeroSection.module.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const home = localePath(locale);
+const [first = '', ...rest] = t(locale, 'hero.title').split(' ');
+const second = rest.join(' ');
+---
+<section class={styles['hero']} id="hero" data-hero aria-labelledby="hero-title">
+  <MatrixRain />
+  <div class={styles['hero__hud']} aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class={styles['hero__art']} aria-hidden="true"><TerminalArt /></div>
+  <div class={styles['hero__content']}>
+    <p class={styles['hero__sys']} aria-hidden="true">
+      <span class={styles['hero__dot']}></span>
+      <span>sys.online</span>
+      <span class={styles['hero__sep']}>::</span>
+      <span class={styles['hero__sysCmd']}>visitor@portfolio:~$ whoami</span>
+    </p>
+    <div class={styles['hero__title']}>
+      <h1 class={styles['hero__name']} id="hero-title">
+        <span class={styles['hero__line']}>{first}</span>{' '}
+        <span class={styles['hero__line']}>{second}</span>
+      </h1>
+      <div class={`${styles['hero__name']} ${styles['hero__layer']} ${styles['hero__layer--a']}`} aria-hidden="true">
+        <span class={styles['hero__line']}>{first}</span>
+        <span class={styles['hero__line']}>{second}</span>
+      </div>
+      <div class={`${styles['hero__name']} ${styles['hero__layer']} ${styles['hero__layer--b']}`} aria-hidden="true">
+        <span class={styles['hero__line']}>{first}</span>
+        <span class={styles['hero__line']}>{second}</span>
+      </div>
+    </div>
+    <p class={styles['hero__role']}>
+      <span class={styles['hero__prompt']} aria-hidden="true">&gt;</span>
+      <span class={styles['hero__typed']}>{t(locale, 'hero.role')}</span>
+    </p>
+    <p class={styles['hero__tagline']}>{t(locale, 'hero.tagline')}</p>
+    <div class={styles['hero__actions']}>
+      <ButtonPrimary label={t(locale, 'hero.ctaProjects')} href={`${home}#projects`} />
+      <ButtonSecondary label={t(locale, 'hero.ctaGithub')} href={GITHUB_URL} external newTabLabel={t(locale, 'a11y.newTab')} />
+      <ButtonSecondary label={t(locale, 'hero.ctaContact')} href={`${home}#contact`} />
+    </div>
+  </div>
+  <p class={styles['hero__scroll']} aria-hidden="true"><span>↓</span> scroll_to_explore</p>
+</section>

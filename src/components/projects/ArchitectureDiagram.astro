@@ -1,0 +1,64 @@
+---
+import styles from './ArchitectureDiagram.module.css';
+
+interface Props {
+  id: string;
+  title: string;
+  listLabel: string;
+  columns: string[][];
+  links: [string, string][];
+}
+const { id, title, listLabel, columns, links } = Astro.props;
+
+const BOX_W = 200;
+const BOX_H = 44;
+const GAP_X = 72;
+const GAP_Y = 24;
+const PAD = 8;
+const rows = Math.max(...columns.map((c) => c.length));
+const width = PAD * 2 + columns.length * BOX_W + (columns.length - 1) * GAP_X;
+const height = PAD * 2 + rows * BOX_H + (rows - 1) * GAP_Y;
+
+const boxes = columns.flatMap((col, c) =>
+  col.map((label, r) => ({
+    label,
+    x: PAD + c * (BOX_W + GAP_X),
+    y: PAD + (r + (rows - col.length) / 2) * (BOX_H + GAP_Y),
+  })),
+);
+const byLabel = new Map(boxes.map((b) => [b.label, b]));
+const lines = links.map(([from, to]) => {
+  const a = byLabel.get(from);
+  const b = byLabel.get(to);
+  if (!a || !b) throw new Error(`ArchitectureDiagram ${id}: unknown node in link "${from}" -> "${to}"`);
+  if (a.x === b.x) {
+    const down = b.y > a.y;
+    return { x1: a.x + BOX_W / 2, y1: a.y + (down ? BOX_H : 0), x2: b.x + BOX_W / 2, y2: b.y + (down ? 0 : BOX_H) };
+  }
+  const right = b.x > a.x;
+  return { x1: a.x + (right ? BOX_W : 0), y1: a.y + BOX_H / 2, x2: b.x + (right ? 0 : BOX_W), y2: b.y + BOX_H / 2 };
+});
+---
+<figure class={styles['architecture-diagram']}>
+  <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${id}-title`} fill="none" stroke="currentColor" stroke-width="1">
+    <title id={`${id}-title`}>{title}</title>
+    <defs>
+      <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10" />
+      </marker>
+    </defs>
+    {lines.map((l) => <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} marker-end={`url(#${id}-arrow)`} />)}
+    {boxes.map((b) => (
+      <g>
+        <rect x={b.x} y={b.y} width={BOX_W} height={BOX_H} style="fill: var(--bg-primary)" />
+        <text x={b.x + BOX_W / 2} y={b.y + BOX_H / 2} class={styles['architecture-diagram__label']} text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none">{b.label}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption>
+    <p class={styles['architecture-diagram__list-label']}>{listLabel}</p>
+    <ul class={styles['architecture-diagram__list']}>
+      {links.map(([from, to]) => <li>{from} → {to}</li>)}
+    </ul>
+  </figcaption>
+</figure>

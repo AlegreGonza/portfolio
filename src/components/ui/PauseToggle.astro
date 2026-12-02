@@ -1,0 +1,33 @@
+---
+import styles from './PauseToggle.module.css';
+
+interface Props {
+  controls: string;
+  pauseLabel: string;
+  playLabel: string;
+}
+const { controls, pauseLabel, playLabel } = Astro.props;
+---
+<button
+  class={styles['pause-toggle']}
+  type="button"
+  data-pause-toggle
+  data-pause-label={pauseLabel}
+  data-play-label={playLabel}
+  aria-controls={controls}
+  aria-pressed="false"
+>[ {pauseLabel} ]</button>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLButtonElement>('[data-pause-toggle]').forEach((btn) => {
+    const target = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+    const set = (paused: boolean) => {
+      target?.toggleAttribute('data-paused', paused);
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.textContent = `[ ${(paused ? btn.dataset['playLabel'] : btn.dataset['pauseLabel']) ?? ''} ]`;
+    };
+    set(reduced.matches);
+    btn.addEventListener('click', () => set(!target?.hasAttribute('data-paused')));
+  });
+</script>

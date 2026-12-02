@@ -1,0 +1,60 @@
+---
+import { t, type Locale } from '@i18n/index.ts';
+import { GITHUB_URL, LINKEDIN_URL } from '@lib/site.ts';
+import Section from '@components/layout/Section.astro';
+import ButtonPrimary from '@components/ui/ButtonPrimary.astro';
+import ButtonSecondary from '@components/ui/ButtonSecondary.astro';
+import button from '@components/ui/Button.module.css';
+import styles from './ContactSection.module.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const newTab = t(locale, 'a11y.newTab');
+---
+<Section id="contact" eyebrow={t(locale, 'contact.eyebrow')} title={t(locale, 'contact.title')}>
+  <div class:list={[styles['contact'], 'card-fx']}>
+    <p class={styles['contact__prompt']} aria-hidden="true"><span>$</span> contact --now</p>
+    <div class={styles['contact__status']} role="group" aria-label={t(locale, 'contact.statusLabel')}>
+      <p class={styles['contact__service']}>
+        <span class={styles['contact__dot']} aria-hidden="true"></span>
+        open-to-work.service
+      </p>
+      <dl class={styles['contact__facts']}>
+        <div>
+          <dt>Active</dt>
+          <dd>active (running)</dd>
+        </div>
+        <div>
+          <dt>Location</dt>
+          <dd>{t(locale, 'contact.location')}</dd>
+        </div>
+        <div>
+          <dt>Mode</dt>
+          <dd>remote</dd>
+        </div>
+      </dl>
+    </div>
+    <div class={styles['contact__actions']}>
+      <ButtonPrimary label={t(locale, 'contact.linkedinCta')} href={LINKEDIN_URL} external newTabLabel={newTab} />
+      <a class:list={[button['button'], button['button--secondary'], styles['contact__mail']]} href="#contact" data-mail="YWxlZ3JlZ29uemFzZWJhYThAZ21haWwuY29t" data-newtab={newTab}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
+        {t(locale, 'contact.emailCta')}
+      </a>
+      <ButtonSecondary label={t(locale, 'contact.githubCta')} href={GITHUB_URL} external newTabLabel={newTab} />
+    </div>
+  </div>
+</Section>
+
+<script>
+  // La dirección va codificada para que no aparezca en el HTML ni la lean los rastreadores simples.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-mail]').forEach((a) => {
+    const to = atob(a.dataset['mail'] ?? '');
+    // Abre el redactor de Gmail: no depende de tener un cliente de correo configurado.
+    a.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}`;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', `${a.textContent?.trim() ?? ''} (${a.dataset['newtab'] ?? ''})`);
+  });
+</script>

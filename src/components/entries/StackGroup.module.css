@@ -1,0 +1,97 @@
+.stack-group {
+  padding: var(--space-6);
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: var(--radius-box);
+  transition:
+    transform var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.stack-group:hover {
+  border-color: var(--border-interactive);
+  box-shadow: var(--glow);
+}
+
+.stack-group__icon {
+  margin-block-end: var(--space-3);
+  color: var(--text-secondary);
+}
+
+.stack-group__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-block-start: var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-meta);
+  color: var(--text-secondary);
+}
+
+.stack-group__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stack-group__logo {
+  display: inline-flex;
+  color: var(--text-primary);
+}
+
+.stack-group__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: none;
+  margin-block: var(--space-2) var(--space-1);
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stack-group__track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border: var(--border-width) solid var(--border-muted);
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+
+.stack-group__fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--text-primary) 0 4px,
+    transparent 4px 6px
+  );
+  box-shadow: 0 0 10px rgba(70, 255, 162, 0.35);
+  transition: width 700ms var(--ease);
+}
+
+@media (forced-colors: active) {
+  .stack-group__track {
+    border-color: CanvasText;
+  }
+
+  .stack-group__fill {
+    background: Highlight;
+  }
+}
+
+.stack-group__logo svg {
+  width: var(--fs-body);
+  height: var(--fs-body);
+  fill: currentColor;
+}
+
+.stack-group__logo svg[data-stroke] {
+  fill: none;
+  stroke: currentColor;
+}

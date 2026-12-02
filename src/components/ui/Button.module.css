@@ -1,0 +1,93 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-touch);
+  padding-inline: var(--space-6);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-box);
+  font-family: var(--font-body);
+  font-size: var(--fs-button);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--duration) var(--ease),
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+}
+
+.button::before {
+  content: '>';
+  margin-inline-end: 0.7ch;
+  font-weight: 700;
+  opacity: 0.65;
+}
+
+.button--primary {
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
+  border-color: var(--inverse-bg);
+  box-shadow: var(--glow);
+}
+
+.button--primary::before {
+  color: var(--inverse-text);
+  opacity: 0.7;
+}
+
+.button--primary:hover {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+  box-shadow: var(--glow-strong);
+  transform: translateY(-1px);
+}
+
+.button--primary:focus-visible {
+  outline: var(--ring-width) solid var(--accent-cyan);
+  outline-offset: var(--ring-width);
+  box-shadow: 0 0 0 var(--ring-width) var(--bg-primary);
+}
+
+.button--secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-interactive);
+}
+
+.button--secondary::before {
+  color: var(--text-primary);
+}
+
+.button--secondary:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-primary);
+  box-shadow: var(--glow);
+  transform: translateY(-1px);
+}
+
+.button:active {
+  transform: translateY(0);
+}
+
+@media (forced-colors: active) {
+  .button {
+    border-color: ButtonText;
+  }
+
+  .button:focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:active {
+    transform: none;
+  }
+}
